@@ -1,0 +1,10 @@
+# Local SQLite database & WAL files
+data/
+
+# Dependencies & logs
+node_modules/
+*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db

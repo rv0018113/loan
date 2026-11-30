@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClarityLend — Instant Loan Approval & Underwriting Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="brand" role="button" tabindex="0" data-nav="calculator">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" fill-opacity="0.16"/>
+            <path d="M7 12.5L10.5 16L17 8.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">ClarityLend</span>
+          <span class="brand-tag">Smart Underwriting</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-nav="calculator">Pre-Qualify & Calculator</button>
+        <button class="nav-tab" data-nav="apply">Apply for Loan</button>
+        <button class="nav-tab" data-nav="tracker">Track Status</button>
+        <button class="nav-tab" data-nav="underwriter">
+          Underwriter Desk
+          <span class="nav-badge" id="nav-review-count">0</span>
+        </button>
+      </nav>
+
+      <div class="db-pill" title="Connected to SQLite Backend">
+        <span class="dot"></span>
+        <span id="health-status">Live Engine</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- VIEW 1: CALCULATOR & PRE-QUALIFICATION -->
+    <section id="view-calculator" class="view active">
+      <div class="hero-banner">
+        <div>
+          <div class="eyebrow">Transparent Underwriting Engine</div>
+          <h1>Check your loan eligibility &amp; real APR in seconds.</h1>
+          <p class="hero-sub">
+            Adjust your loan terms, income, and credit profile to simulate an automated underwriting decision—no hard credit pull required.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="hero-start-apply">Start Full Application</button>
+          <button class="btn btn-ghost" data-nav="tracker">Track Existing Application</button>
+        </div>
+      </div>
+
+      <div class="grid-two-asymmetric">
+        <div class="card">
+          <div class="card-header">
+            <h2>Loan &amp; Financial Simulator</h2>
+            <span class="muted-text">Updates live via underwriting API</span>
+          </div>
+
+          <div class="form-section">
+            <label class="field-label">Loan Purpose</label>
+            <div class="pill-group" id="calc-purpose-pills"></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <div class="label-row">
+                <label for="calc-amount">Requested Amount</label>
+                <span class="numeric-badge" id="calc-amount-display">$35,000</span>
+              </div>
+              <input type="range" id="calc-amount-range" min="1000" max="100000" step="500" value="35000" />
+              <input type="number" id="calc-amount" min="1000" max="2000000" step="500" value="35000" />
+            </div>
+
+            <div class="form-group" id="calc-down-group">
+              <div class="label-row">
+                <label for="calc-down">Down Payment</label>
+                <span class="numeric-badge" id="calc-down-display">$0</span>
+              </div>
+              <input type="range" id="calc-down-range" min="0" max="100000" step="500" value="0" />
+              <input type="number" id="calc-down" min="0" max="1000000" step="500" value="0" />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label class="field-label">Repayment Term</label>
+            <div class="pill-group" id="calc-term-pills"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="calc-income">Annual Gross Income ($)</label>
+              <input type="number" id="calc-income" min="0" step="1000" value="95000" />
+            </div>
+            <div class="form-group">
+              <label for="calc-employment">Employment Status</label>
+              <select id="calc-employment"></select>
+            </div>
+            <div class="form-group">
+              <label for="calc-housing">Monthly Rent / Mortgage ($)</label>
+              <input type="number" id="calc-housing" min="0" step="50" value="1600" />
+            </div>
+            <div class="form-group">
+              <label for="calc-debt">Other Monthly Debt Payments ($)</label>
+              <input type="number" id="calc-debt" min="0" step="25" value="350" />
+            </div>
+            <div class="form-group">
+              <label for="calc-savings">Liquid Savings / Reserves ($)</label>
+              <input type="number" id="calc-savings" min="0" step="500" value="18000" />
+            </div>
+            <div class="form-group">
+              <label for="calc-years">Years at Current Job</label>
+              <input type="number" id="calc-years" min="0" max="60" step="0.5" value="3.5" />
+            </div>
+          </div>
+
+          <div class="form-group credit-slider-box">
+            <div class="label-row">
+              <label for="calc-credit">Estimated Credit Score</label>
+              <span class="credit-pill" id="calc-credit-tier">740 · Good</span>
+            </div>
+            <input type="range" id="calc-credit" min="300" max="850" step="5" value="740" />
+            <div class="range-scale">
+              <span>300 (Poor)</span>
+              <span>580</span>
+              <span>670</span>
+              <span>740</span>
+              <span>850 (Exceptional)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card result-sticky">
+          <div class="card-header">
+            <h2>Instant Pre-Qualification</h2>
+            <span class="status-pill" id="calc-decision-badge">Evaluating...</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 220 130" class="score-gauge" aria-label="Underwriting Score Gauge">
+              <path d="M 24 110 A 86 86 0 0 1 196 110" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
+              <path id="calc-gauge-arc" d="M 24 110 A 86 86 0 0 1 196 110" fill="none" stroke="#059669" stroke-width="16" stroke-linecap="round" stroke-dasharray="270" stroke-dashoffset="270"/>
+              <text x="110" y="88" text-anchor="middle" class="gauge-number" id="calc-score-number">--</text>
+              <text x="110" y="108" text-anchor="middle" class="gauge-caption">UNDERWRITING SCORE / 100</text>
+            </svg>
+          </div>
+
+          <p class="decision-summary-box" id="calc-summary-text">
+            Calculating your personalized rate and eligibility...
+          </p>
+
+          <div class="metrics-grid">
+            <div class="metric-tile highlight">
+              <span class="metric-label">Est. Monthly Payment</span>
+              <strong class="metric-val" id="calc-emi">$0</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Estimated APR</span>
+              <strong class="metric-val" id="calc-apr">0%</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Post-Loan DTI</span>
+              <strong class="metric-val" id="calc-dti">0%</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Total Interest</span>
+              <strong class="metric-val" id="calc-interest">$0</strong>
+            </div>
+          </div>
+
+          <div class="max-loan-bar">
+            <span>Max Recommended Loan Capacity</span>
+            <strong id="calc-max-loan">$0</strong>
+          </div>
+
+          <div class="factors-list" id="calc-factors"></div>
+
+          <button class="btn btn-primary btn-block" id="calc-apply-btn">
+            Apply With These Terms &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MULTI-STEP APPLICATION WIZARD -->
+    <section id="view-apply" class="view">
+      <div class="page-head">
+        <div>
+          <h1>Loan Application</h1>
+          <p class="muted-text">Complete the 4 steps below to receive an instant underwriting decision and reference number.</p>
+        </div>
+        <div class="demo-autofill-group">
+          <button class="btn btn-sm btn-ghost" id="autofill-prime">Demo: Prime Profile</button>
+          <button class="btn btn-sm btn-ghost" id="autofill-review">Demo: Borderline Profile</button>
+        </div>
+      </div>
+
+      <div id="apply-wizard-container" class="grid-two-asymmetric">
+        <div class="card">
+          <div class="stepper" id="wizard-stepper">
+            <div class="step-item active" data-step="1"><span>1</span>Loan Terms</div>
+            <div class="step-item" data-step="2"><span>2</span>Personal Info</div>
+            <div class="step-item" data-step="3"><span>3</span>Financials</div>
+            <div class="step-item" data-step="4"><span>4</span>Review &amp; Submit</div>
+          </div>
+
+          <div id="apply-error-banner" class="alert alert-error hidden"></div>
+
+          <form id="loan-application-form" novalidate>
+            <!-- STEP 1 -->
+            <div class="wizard-step active" data-step-panel="1">
+              <h3>Step 1: Loan Purpose &amp; Terms</h3>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="app-purpose">Loan Purpose</label>
+                  <select id="app-purpose" name="loanPurpose"></select>
+                </div>
+                <div class="form-group">
+                  <label for="app-term">Repayment Term (Months)</label>
+                  <select id="app-term" name="termMonths"></select>
+                </div>
+                <div class="form-group">
+                  <label for="app-amount">Requested Loan Amount ($)</label>
+                  <input type="number" id="app-amount" name="loanAmount" min="1000" step="500" required />
+                  <small class="field-hint" id="app-amount-hint"></small>
+                </div>
+                <div class="form-group" id="app-down-group">
+                  <label for="app-down">Down Payment ($)</label>
+                  <input type="number" id="app-down" name="downPayment" min="0" step="500" value="0" />
+                  <small class="field-hint">Optional for unsecured loans; recommended 10–20% for Home/Auto.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="wizard-step" data-step-panel="2">
+              <h3>Step 2: Applicant Identity &amp; Contact</h3>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="app-name">Full Legal Name</label>
+                  <input type="text" id="app-name" name="applicantName" placeholder="e.g. Alex Morgan" required />
+                </div>
+                <div class="form-group">
+                  <label for="app-email">Email Address</label>
+                  <input type="email" id="app-email" name="email" placeholder="alex.morgan@example.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="app-phone">Phone Number</label>
+                  <input type="tel" id="app-phone" name="phone" placeholder="(415) 555-0142" required />
+                </div>
+                <div class="form-group">
+                  <label for="app-dob">Date of Birth</label>
+                  <input type="date" id="app-dob" name="dob" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="app-address">Current Residential Address</label>
+                <input type="text" id="app-address" name="address" placeholder="123 Market St, Suite 400, San Francisco, CA" required />
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="wizard-step" data-step-panel="3">
+              <h3>Step 3: Employment, Income &amp; Credit</h3>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="app-employment">Employment Status</label>
+                  <select id="app-employment" name="employmentStatus"></select>
+                </div>
+                <div class="form-group">
+                  <label for="app-employer">Employer / Business Name</label>
+                  <input type="text" id="app-employer" name="employerName" placeholder="e.g. Horizon Labs Inc." />
+                </div>
+                <div class="form-group">
+                  <label for="app-years">Years in Current Role</label>
+                  <input type="number" id="app-years" name="yearsEmployed" min="0" max="60" step="0.5" value="3" />
+                </div>
+                <div class="form-group">
+                  <label for="app-income">Gross Annual Income ($)</label>
+                  <input type="number" id="app-income" name="annualIncome" min="0" step="1000" required />
+                </div>
+                <div class="form-group">
+                  <label for="app-housing">Monthly Rent / Mortgage ($)</label>
+                  <input type="number" id="app-housing" name="monthlyHousing" min="0" step="50" value="1500" />
+                </div>
+                <div class="form-group">
+                  <label for="app-debt">Other Monthly Debt Obligations ($)</label>
+                  <input type="number" id="app-debt" name="monthlyDebt" min="0" step="25" value="300" />
+                </div>
+                <div class="form-group">
+                  <label for="app-savings">Liquid Cash / Savings ($)</label>
+                  <input type="number" id="app-savings" name="liquidSavings" min="0" step="500" value="15000" />
+                </div>
+                <div class="form-group">
+                  <label for="app-credit">Credit Score (300–850)</label>
+                  <input type="number" id="app-credit" name="creditScore" min="300" max="850" step="1" value="730" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="wizard-step" data-step-panel="4">
+              <h3>Step 4: Review &amp; Electronic Consent</h3>
+              <div id="wizard-review-summary" class="review-grid"></div>
+              <label class="consent-box">
+                <input type="checkbox" id="app-consent" />
+                <span>
+                  I certify that the financial and personal information provided is accurate and authorize ClarityLend to run an automated underwriting assessment.
+                </span>
+              </label>
+            </div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-ghost" id="wizard-prev" disabled>Back</button>
+              <div class="spacer"></div>
+              <button type="button" class="btn btn-primary" id="wizard-next">Continue</button>
+              <button type="submit" class="btn btn-success hidden" id="wizard-submit">Submit Application</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="card result-sticky">
+          <div class="card-header">
+            <h3>Live Application Preview</h3>
+            <span class="status-pill" id="wizard-preview-badge">Draft</span>
+          </div>
+          <div class="preview-stat-list">
+            <div class="preview-stat">
+              <span>Financed Principal</span>
+              <strong id="wiz-prev-principal">$0</strong>
+            </div>
+            <div class="preview-stat">
+              <span>Estimated APR</span>
+              <strong id="wiz-prev-apr">--</strong>
+            </div>
+            <div class="preview-stat">
+              <span>Estimated Monthly Payment</span>
+              <strong id="wiz-prev-emi">--</strong>
+            </div>
+            <div class="preview-stat">
+              <span>Projected Post-Loan DTI</span>
+              <strong id="wiz-prev-dti">--</strong>
+            </div>
+            <div class="preview-stat">
+              <span>Projected Score</span>
+              <strong id="wiz-prev-score">-- / 100</strong>
+            </div>
+          </div>
+          <div class="info-callout">
+            Instant automated underwriting approves qualified profiles in seconds. Applications near threshold limits are routed directly to our Underwriter Desk.
+          </div>
+        </aside>
+      </div>
+
+      <!-- SUBMISSION RESULT SCREEN -->
+      <div id="apply-result-container" class="card hidden"></div>
+    </section>
+
+    <!-- VIEW 3: TRACK APPLICATION & AMORTIZATION -->
+    <section id="view-tracker" class="view">
+      <div class="page-head no-print">
+        <div>
+          <h1>Track Loan Application</h1>
+          <p class="muted-text">Look up any application by Reference ID to inspect its live underwriting decision, amortization schedule, and audit log.</p>
+        </div>
+      </div>
+
+      <div class="card search-bar-card no-print">
+        <form id="tracker-search-form" class="search-row">
+          <input type="text" id="tracker-search-input" placeholder="Enter Reference ID (e.g. LN-2026-1001)" />
+          <button type="submit" class="btn btn-primary">Look Up Application</button>
+        </form>
+        <div class="recent-chips-row">
+          <span class="muted-text">Quick select:</span>
+          <div id="tracker-recent-chips" class="chips-wrap"></div>
+        </div>
+      </div>
+
+      <div id="tracker-detail-container"></div>
+    </section>
+
+    <!-- VIEW 4: UNDERWRITER DESK -->
+    <section id="view-underwriter" class="view">
+      <div class="page-head">
+        <div>
+          <h1>Underwriter Workbench</h1>
+          <p class="muted-text">Review queued applications, inspect risk scorecards, and issue binding lending decisions.</p>
+        </div>
+        <button class="btn btn-ghost" id="uw-refresh-btn">Refresh Queue</button>
+      </div>
+
+      <div class="kpi-grid" id="uw-kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Applications</span>
+          <strong class="kpi-value" id="kpi-total">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Approval Rate</span>
+          <strong class="kpi-value text-emerald" id="kpi-rate">0%</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Approved Volume</span>
+          <strong class="kpi-value" id="kpi-volume">$0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pending Manual Review</span>
+          <strong class="kpi-value text-amber" id="kpi-review">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="pill-group" id="uw-status-filters">
+            <button class="pill active" data-status="">All</button>
+            <button class="pill" data-status="MANUAL_REVIEW">Manual Review</button>
+            <button class="pill" data-status="APPROVED">Approved</button>
+            <button class="pill" data-status="DECLINED">Declined</button>
+          </div>
+          <div class="toolbar-right">
+            <select id="uw-purpose-filter">
+              <option value="">All Loan Purposes</option>
+            </select>
+            <input type="search" id="uw-search-input" placeholder="Search name, email, or ref..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Applicant</th>
+                <th>Purpose</th>
+                <th>Requested</th>
+                <th>Credit / DTI</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="uw-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- UNDERWRITER DECISION MODAL -->
+  <div id="uw-modal-backdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="modal-ref-code">LN-2026-1001</span>
+          <h2 id="modal-applicant-name">Applicant Review</h2>
+        </div>
+        <button class="icon-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="uw-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE DECISION LETTER MODAL -->
+  <div id="letter-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel letter-modal">
+      <div class="modal-header no-print">
+        <h2>Official Loan Decision Letter</h2>
+        <div class="header-actions">
+          <button class="btn btn-primary btn-sm" id="print-letter-btn">Print / Save PDF</button>
+          <button class="icon-close" id="letter-close-btn" aria-label="Close letter">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="letter-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
