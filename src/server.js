@@ -232,7 +232,7 @@ function createAppServer({ dbPath = DEFAULT_DB_PATH, seed = true } = {}) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT || 4100);
-  const host = process.env.HOST || '127.0.0.1';
+  const host = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
   const { server } = createAppServer();
   server.listen(port, host, () => {
     console.log(`ClarityLend server running at http://${host}:${port}`);
